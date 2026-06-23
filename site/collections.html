@@ -25,13 +25,15 @@ renderChrome("collections.html");
 const cols = [...new Set(PRODUCTS.map(p=>p.collection))];
 const rep = c => (PRODUCTS.find(p=>p.collection===c)||{}).image;
 document.getElementById("colGrid").innerHTML = cols.map(c=>`
-  <a class="cat-card" href="#" onclick="showCol('${c}');return false"><img src="${rep(c)}" alt="${c}"/><span>${c}<small>${PRODUCTS.filter(p=>p.collection===c).length} pieces</small></span></a>`).join("");
-function showCol(c){
+  <a class="cat-card" href="#" onclick="showCol('${c}',true);return false"><img src="${rep(c)}" alt="${c}"/><span>${c}<small>${PRODUCTS.filter(p=>p.collection===c).length} pieces</small></span></a>`).join("");
+function showCol(c,scroll){
   const items=PRODUCTS.filter(p=>p.collection===c);
   document.getElementById("colProducts").innerHTML = `<div class="sec-head"><div class="eyebrow">Collection</div><h2>${c}</h2></div><div class="prod-grid">${items.map(productCard).join("")}</div>`;
-  document.getElementById("colProducts").scrollIntoView({behavior:"smooth"});
+  if(scroll) document.getElementById("colProducts").scrollIntoView({behavior:"smooth"});
 }
-showCol(cols[0]);
+const wantCol = new URLSearchParams(location.search).get("col");
+const startCol = (wantCol && cols.includes(wantCol)) ? wantCol : cols[0];
+showCol(startCol, !!wantCol);
 </script>
 </body>
 </html>

@@ -30,9 +30,63 @@ const Cart = {
     this.save(c);
   },
   remove(key) { this.save(this.get().filter((l) => l.key !== key)); },
+  clear() { localStorage.removeItem("sy_cart"); localStorage.removeItem("sy_coupon"); updateCartUI(); },
   count() { return this.get().reduce((s, l) => s + l.qty, 0); },
   total() { return this.get().reduce((s, l) => { const p = byId(l.id); return s + (p ? p.price * l.qty : 0); }, 0); },
+  coupon() { return localStorage.getItem("sy_coupon") || ""; },
+  applyCoupon(code) {
+    code = (code || "").trim().toUpperCase();
+    if (!code) return { ok: false, msg: "Enter a code." };
+    if (!COUPONS[code]) return { ok: false, msg: "That code isn't valid." };
+    localStorage.setItem("sy_coupon", code); updateCartUI();
+    return { ok: true, msg: `${COUPONS[code].label} applied.` };
+  },
+  removeCoupon() { localStorage.removeItem("sy_coupon"); updateCartUI(); },
 };
+
+/* ----------------------------- Commerce config --------------------------- */
+const COUPONS = {
+  STYLE10: { type: "pct", val: 10, label: "10% off" },
+  WELCOME5: { type: "pct", val: 5, label: "5% welcome discount" },
+  VIP20: { type: "pct", val: 20, label: "VIP 20% off" },
+};
+const DELIVERY = [
+  { id: "sameday", label: "Same-Day Delivery — Abuja", fee: 3500, note: "Order before 3pm · within Abuja" },
+  { id: "nationwide", label: "Nationwide Delivery", fee: 7500, note: "2–4 working days · Free over ₦150,000" },
+  { id: "pickup", label: "Store Pickup — Lugbe", fee: 0, note: "Collect at G.O Plaza, free" },
+];
+const PAYMENTS = [
+  { id: "paystack", label: "Card / Paystack", note: "Pay securely with debit/credit card" },
+  { id: "flutterwave", label: "Flutterwave", note: "Card, bank & USSD" },
+  { id: "transfer", label: "Bank Transfer", note: "Details shown after you place the order" },
+  { id: "pod", label: "Pay on Delivery", note: "Abuja only" },
+];
+const FREE_SHIP_THRESHOLD = 150000;
+
+/* Compute a full order summary for a given delivery method */
+function orderSummary(deliveryId) {
+  const subtotal = Cart.total();
+  const code = Cart.coupon();
+  let discount = 0;
+  if (code && COUPONS[code]) discount = Math.round(subtotal * COUPONS[code].val / 100);
+  const afterDisc = subtotal - discount;
+  const d = DELIVERY.find((x) => x.id === deliveryId) || DELIVERY[1];
+  let shipping = d.fee;
+  if (d.id === "nationwide" && afterDisc >= FREE_SHIP_THRESHOLD) shipping = 0;
+  return { subtotal, discount, code, shipping, total: afterDisc + shipping, delivery: d };
+}
+
+/* ------------------------------- Orders store ---------------------------- */
+const Orders = {
+  get() { try { return JSON.parse(localStorage.getItem("sy_orders")) || []; } catch { return []; } },
+  add(order) { const o = this.get(); o.unshift(order); localStorage.setItem("sy_orders", JSON.stringify(o)); },
+  last() { return this.get()[0] || null; },
+};
+function newOrderNo() {
+  const t = Date.now().toString(36).toUpperCase().slice(-5);
+  const r = Math.floor(Math.random() * 900 + 100);
+  return `SY-${t}${r}`;
+}
 
 const Wish = {
   get() { try { return JSON.parse(localStorage.getItem("sy_wish")) || []; } catch { return []; } },
@@ -58,13 +112,53 @@ function toast(msg) {
 
 /* ----------------------------- Header / Footer --------------------------- */
 function renderChrome(active = "") {
-  const links = [
-    ["index.html", "Home"], ["shop.html", "Shop"], ["collections.html", "Collections"],
-    ["looks.html", "Shop The Look"], ["styling.html", "Styling"], ["about.html", "About"],
-    ["store.html", "Store"], ["contact.html", "Contact"],
-  ];
-  const navHTML = links.map(([h, t]) =>
-    `<a href="${h}" class="${active === h ? "active" : ""}">${t}</a>`).join("");
+  const cats = (typeof CATEGORIES !== "undefined") ? CATEGORIES.map((c) => c.name) : [];
+  const cols = (typeof PRODUCTS !== "undefined") ? [...new Set(PRODUCTS.map((p) => p.collection))] : [];
+  const A = (h) => (active === h ? "active" : "");
+  const catLinks = cats.map((c) => `<a href="shop.html?cat=${encodeURIComponent(c)}">${c}</a>`).join("");
+  const colLinks = cols.map((c) => `<a href="collections.html?col=${encodeURIComponent(c)}">${c}</a>`).join("");
+  const featImg = (typeof CATEGORIES !== "undefined" && CATEGORIES[4]) ? CATEGORIES[4].image : "assets/products/IMG_7523.jpg";
+
+  const navHTML = `
+    <a href="index.html" class="${A('index.html')}">Home</a>
+    <div class="has-drop">
+      <a href="shop.html" class="${A('shop.html')}">Shop <i>▾</i></a>
+      <div class="drop mega">
+        <div class="mega-cats">
+          <span class="drop-h">Shop by Category</span>
+          <div class="mega-grid">${catLinks}</div>
+          <a class="drop-all" href="shop.html">View All Products →</a>
+        </div>
+        <a class="mega-feat" href="shop.html?cat=Shoes">
+          <img src="${featImg}" alt="Featured category"/>
+          <span><small>Featured</small>The Sneaker Vault</span>
+        </a>
+      </div>
+    </div>
+    <div class="has-drop">
+      <a href="collections.html" class="${A('collections.html')}">Collections <i>▾</i></a>
+      <div class="drop">
+        <span class="drop-h">Shop by Collection</span>
+        ${colLinks}
+      </div>
+    </div>
+    <a href="looks.html" class="${A('looks.html')}">Shop The Look</a>
+    <a href="styling.html" class="${A('styling.html')}">Styling</a>
+    <a href="about.html" class="${A('about.html')}">About</a>
+    <a href="store.html" class="${A('store.html')}">Store</a>
+    <a href="contact.html" class="${A('contact.html')}">Contact</a>`;
+
+  const mobileLinks = `
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop All</a>
+    <div class="m-sub">${catLinks}</div>
+    <a href="collections.html">Collections</a>
+    <a href="looks.html">Shop The Look</a>
+    <a href="styling.html">Styling</a>
+    <a href="about.html">About</a>
+    <a href="store.html">Store</a>
+    <a href="contact.html">Contact</a>
+    <a href="wishlist.html">Wishlist</a>`;
 
   document.getElementById("header").innerHTML = `
     <div class="announce">Complimentary Nationwide Delivery on Orders Over ₦150,000 · Same-Day Delivery in Abuja</div>
@@ -76,6 +170,7 @@ function renderChrome(active = "") {
         </a>
         <nav class="main-nav">${navHTML}</nav>
         <div class="nav-actions">
+          <button class="icon-btn" title="My Orders" onclick="location.href='orders.html'"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5s8 2.5 8 6.5"/></svg></button>
           <button class="icon-btn" title="Wishlist" onclick="location.href='wishlist.html'">♡<span class="cart-count" id="wishCount" style="display:none"></span></button>
           <button class="icon-btn" title="Bag" onclick="openCart()">⛁<span class="cart-count" id="cartCount" style="display:none"></span></button>
           <button class="burger" onclick="document.getElementById('mobileNav').classList.add('open')">☰</button>
@@ -84,8 +179,7 @@ function renderChrome(active = "") {
     </header>
     <div class="mobile-nav" id="mobileNav">
       <button class="close" onclick="document.getElementById('mobileNav').classList.remove('open')">×</button>
-      ${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}
-      <a href="wishlist.html">Wishlist</a>
+      ${mobileLinks}
     </div>`;
 
   document.getElementById("footer").innerHTML = `
@@ -114,7 +208,7 @@ function renderChrome(active = "") {
             <h5>Company</h5>
             <a href="about.html">About Us</a><a href="looks.html">Shop The Look</a>
             <a href="styling.html">Personal Styling</a><a href="store.html">Store Locator</a>
-            <a href="contact.html">Contact</a>
+            <a href="orders.html">My Orders</a><a href="contact.html">Contact</a>
           </div>
           <div>
             <h5>Client Care</h5>
@@ -177,17 +271,18 @@ function updateCartUI() {
   }).join("");
   document.getElementById("cartFoot").innerHTML = `
     <div class="tot"><span>Subtotal</span><span>${naira(Cart.total())}</span></div>
-    <div class="vat">Shipping & duties calculated at checkout.</div>
-    <button class="btn gold block" onclick="checkout()">Checkout</button>
-    <button class="btn dark-ghost block sm" style="margin-top:10px" onclick="closeCart()">Continue Shopping</button>`;
+    <div class="vat">Shipping & discounts calculated at checkout.</div>
+    <button class="btn gold block" onclick="location.href='checkout.html'">Checkout</button>
+    <button class="btn dark-ghost block sm" style="margin-top:10px" onclick="location.href='cart.html'">View Bag</button>`;
 }
 
-function checkout() {
-  const lines = Cart.get();
-  if (!lines.length) return;
+/* WhatsApp order — used as a fallback / "order via WhatsApp" option */
+function whatsappOrder(order) {
+  const lines = (order && order.items) || Cart.get().map((l) => { const p = byId(l.id); return { name: p.name, size: l.size, qty: l.qty, price: p.price }; });
   let msg = "Hello Style Yourself! I'd like to order:%0A%0A";
-  lines.forEach((l) => { const p = byId(l.id); msg += `• ${p.name}${l.size ? " (" + l.size + ")" : ""} ×${l.qty} — ${naira(p.price * l.qty)}%0A`; });
-  msg += `%0ATotal: ${naira(Cart.total())}`;
+  lines.forEach((l) => { msg += `• ${l.name}${l.size ? " (" + l.size + ")" : ""} ×${l.qty} — ${naira(l.price * l.qty)}%0A`; });
+  if (order && order.no) msg += `%0AOrder Ref: ${order.no}`;
+  msg += `%0ATotal: ${naira(order ? order.total : Cart.total())}`;
   window.open(`https://wa.me/${STORE.whatsapp}?text=${msg}`, "_blank");
 }
 

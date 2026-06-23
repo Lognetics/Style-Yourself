@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="preload" as="image" href="assets/products/IMG_7515.jpg" fetchpriority="high"/>
 <link rel="stylesheet" href="assets/css/styles.css"/>
 </head>
 <body>
@@ -17,20 +18,33 @@
 <!-- HERO REVOLUTION SLIDER -->
 <section class="hero" id="hero">
   <div class="hero-slide active">
-    <div class="bg" style="background-image:url('assets/products/IMG_7509.jpg')"></div>
+    <div class="bg" style="background-image:url('assets/products/IMG_7515.jpg')"></div>
     <div class="wrap"><div class="hero-content">
-      <div class="tag">Luxury Menswear · Abuja</div>
+      <div class="tag">The Abuja Showroom</div>
       <h1>Style Beyond <em>Clothing.</em></h1>
-      <p class="sub">Premium menswear, designer footwear, rare fragrance and timeless elegance — curated for the modern gentleman.</p>
+      <p class="sub">Step inside our flagship on Lugbe / Airport Road — premium menswear, designer footwear, rare fragrance and timeless elegance, curated for the modern gentleman.</p>
       <div class="ctas">
         <a class="btn gold" href="shop.html?sort=new">Shop New Arrivals</a>
-        <a class="btn ghost" href="collections.html">Explore Collections</a>
+        <a class="btn ghost" href="store.html">Visit Store</a>
       </div>
     </div></div>
   </div>
 
   <div class="hero-slide">
-    <div class="bg" style="background-image:url('assets/products/IMG_7523.jpg')"></div>
+    <div class="bg" data-bg="assets/products/IMG_7509.jpg"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">Luxury Outerwear</div>
+      <h1>Made To Be <em>Noticed.</em></h1>
+      <p class="sub">Statement jackets and designer pieces for the man who walks in and owns the room.</p>
+      <div class="ctas">
+        <a class="btn gold" href="collections.html">Explore Collections</a>
+        <a class="btn ghost" href="looks.html">Shop The Look</a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="hero-slide">
+    <div class="bg" data-bg="assets/products/IMG_7523.jpg"></div>
     <div class="wrap"><div class="hero-content">
       <div class="tag">The Sneaker Vault</div>
       <h1>Step Into <em>Legend.</em></h1>
@@ -43,7 +57,7 @@
   </div>
 
   <div class="hero-slide">
-    <div class="bg" style="background-image:url('assets/products/IMG_7543.jpg')"></div>
+    <div class="bg" data-bg="assets/products/IMG_7543.jpg"></div>
     <div class="wrap"><div class="hero-content">
       <div class="tag">The Fragrance Room</div>
       <h1>Your <em>Signature</em> Scent.</h1>
@@ -56,20 +70,7 @@
   </div>
 
   <div class="hero-slide">
-    <div class="bg" style="background-image:url('assets/products/IMG_7515.jpg')"></div>
-    <div class="wrap"><div class="hero-content">
-      <div class="tag">The Abuja Showroom</div>
-      <h1>Visit The <em>Boutique.</em></h1>
-      <p class="sub">Step inside our flagship on Lugbe / Airport Road — where every shelf is a curated statement in luxury.</p>
-      <div class="ctas">
-        <a class="btn gold" href="store.html">Visit Store</a>
-        <a class="btn ghost" href="styling.html">Book A Stylist</a>
-      </div>
-    </div></div>
-  </div>
-
-  <div class="hero-slide">
-    <div class="bg" style="background-image:url('assets/products/IMG_7557.jpg')"></div>
+    <div class="bg" data-bg="assets/products/IMG_7557.jpg"></div>
     <div class="wrap"><div class="hero-content">
       <div class="tag">Airport Luxury</div>
       <h1>Travel In <em>Style.</em></h1>
@@ -207,7 +208,11 @@
     let i=0,timer;
     dotsEl.innerHTML=slides.map((_,n)=>`<button aria-label="Go to slide ${n+1}" class="${n===0?'on':''}" onclick="heroGo(${n})"></button>`).join('');
     const dots=[...dotsEl.children];
+    // only the first slide's image loads up front; the rest load lazily for a faster start
+    function ensureBg(slide){ const b=slide.querySelector('.bg[data-bg]');
+      if(b){ b.style.backgroundImage=`url('${b.dataset.bg}')`; b.removeAttribute('data-bg'); } }
     function show(n){ i=(n+slides.length)%slides.length;
+      ensureBg(slides[i]); ensureBg(slides[(i+1)%slides.length]);
       slides.forEach((s,x)=>s.classList.toggle('active',x===i));
       dots.forEach((d,x)=>d.classList.toggle('on',x===i)); }
     function restart(){ clearInterval(timer); timer=setInterval(()=>show(i+1),6000); }
@@ -218,6 +223,9 @@
     hero.addEventListener('mouseenter',()=>clearInterval(timer));
     hero.addEventListener('mouseleave',restart);
     restart();
+    // warm the remaining backgrounds once the page is idle
+    const warm=()=>slides.forEach(ensureBg);
+    if('requestIdleCallback' in window) requestIdleCallback(warm,{timeout:1500}); else setTimeout(warm,800);
   })();
 
   /* ---------- Showroom slider ---------- */

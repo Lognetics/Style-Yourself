@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Checkout | Style Yourself</title>
+<meta name="description" content="Secure checkout at Style Yourself Abuja."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1 id="hTitle">Secure Checkout</h1><p id="hSub">Almost there — just a few details.</p></div></section>
+
+<section class="sec wrap">
+  <div class="steps" id="steps">
+    <span class="st done"><b>✓</b>Bag</span><span class="sep"></span>
+    <span class="st on"><b>2</b>Checkout</span><span class="sep"></span>
+    <span class="st"><b>3</b>Confirmation</span>
+  </div>
+  <div id="checkoutRoot"></div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("");
+const STATES = ["FCT - Abuja","Lagos","Rivers","Kano","Oyo","Kaduna","Enugu","Anambra","Delta","Edo","Ogun","Plateau","Cross River","Akwa Ibom","Imo","Other"];
+const root = document.getElementById("checkoutRoot");
+let currentDelivery = "nationwide";
+
+function miniItems(){
+  return Cart.get().map(l=>{ const p=byId(l.id); if(!p) return "";
+    return `<div class="sum-mini"><img src="${p.image}" alt=""><div><div class="sm-n">${p.name}</div><div class="sm-v">${l.size?l.size+" · ":""}Qty ${l.qty}</div></div><div class="sm-p">${naira(p.price*l.qty)}</div></div>`;
+  }).join("");
+}
+function summaryHTML(){
+  const s = orderSummary(currentDelivery);
+  return `<h3>Order Summary</h3>
+    <div class="sum-scroll">${miniItems()}</div>
+    <div class="sum-line"><span>Subtotal</span><span>${naira(s.subtotal)}</span></div>
+    ${s.discount?`<div class="sum-line" style="color:var(--gold-deep)"><span>Discount (${s.code})</span><span>−${naira(s.discount)}</span></div>`:""}
+    <div class="sum-line ${s.shipping?'':'free'}"><span>Delivery — ${s.delivery.label.split('—')[0].trim()}</span><span>${s.shipping?naira(s.shipping):"FREE"}</span></div>
+    <div class="sum-total"><span>Total</span><span>${naira(s.total)}</span></div>
+    <button class="btn gold block" style="margin-top:18px" onclick="placeOrder()">Place Order · ${naira(s.total)}</button>
+    <button class="btn dark-ghost block sm" style="margin-top:10px" onclick="whatsappOrder()">Order via WhatsApp instead</button>
+    <p class="vat" style="margin-top:14px;font-size:11.5px;color:var(--muted);text-align:center">🔒 Your details are kept private. By placing this order you agree to our terms.</p>`;
+}
+function refreshSummary(){ document.getElementById("sumBox").innerHTML = summaryHTML(); }
+
+function render(){
+  if(!Cart.get().length){
+    root.innerHTML = `<div class="empty"><h2 style="font-family:var(--ff-serif);font-size:30px">Your bag is empty</h2><p>There's nothing to check out yet.</p><br><a class="btn gold" href="shop.html">Browse The Collection</a></div>`;
+    return;
+  }
+  root.innerHTML = `<div class="commerce">
+    <div>
+      <div class="form-card">
+        <div class="block-title">1 · Contact</div>
+        <div class="two">
+          <div class="field"><label>Email *</label><input id="email" type="email" placeholder="you@email.com"/></div>
+          <div class="field"><label>Phone *</label><input id="phone" placeholder="080..."/></div>
+        </div>
+
+        <div class="block-title">2 · Delivery Address</div>
+        <div class="two">
+          <div class="field"><label>First name *</label><input id="fname"/></div>
+          <div class="field"><label>Last name *</label><input id="lname"/></div>
+        </div>
+        <div class="field"><label>Street address *</label><input id="addr" placeholder="House no, street, area"/></div>
+        <div class="two">
+          <div class="field"><label>City / Town *</label><input id="city"/></div>
+          <div class="field"><label>State *</label><select id="state">${STATES.map(s=>`<option>${s}</option>`).join("")}</select></div>
+        </div>
+        <div class="field"><label>Nearest landmark (optional)</label><input id="landmark"/></div>
+
+        <div class="block-title">3 · Delivery Method</div>
+        <div id="delivOpts"></div>
+
+        <div class="block-title">4 · Payment Method</div>
+        <div id="payOpts"></div>
+
+        <div class="block-title">Order Notes</div>
+        <div class="field"><textarea id="notes" placeholder="Anything we should know? (optional)"></textarea></div>
+      </div>
+    </div>
+    <aside class="summary" id="sumBox"></aside>
+  </div>`;
+
+  document.getElementById("delivOpts").innerHTML = DELIVERY.map((d,i)=>`
+    <label class="opt-card ${d.id===currentDelivery?'sel':''}" onclick="setDeliv('${d.id}')">
+      <input type="radio" name="deliv" value="${d.id}" ${d.id===currentDelivery?'checked':''}/>
+      <div><div class="oc-t">${d.label}</div><div class="oc-n">${d.note}</div></div>
+      <div class="oc-fee">${d.fee?naira(d.fee):"FREE"}</div>
+    </label>`).join("");
+
+  document.getElementById("payOpts").innerHTML = PAYMENTS.map((p,i)=>`
+    <label class="opt-card ${i===0?'sel':''}" onclick="setPay('${p.id}')">
+      <input type="radio" name="pay" value="${p.id}" ${i===0?'checked':''}/>
+      <div><div class="oc-t">${p.label}</div><div class="oc-n">${p.note}</div></div>
+    </label>`).join("");
+
+  refreshSummary();
+}
+function setDeliv(id){ currentDelivery=id;
+  document.querySelectorAll('#delivOpts .opt-card').forEach(c=>c.classList.remove('sel'));
+  event.currentTarget.classList.add('sel'); event.currentTarget.querySelector('input').checked=true;
+  refreshSummary();
+}
+function setPay(id){
+  document.querySelectorAll('#payOpts .opt-card').forEach(c=>c.classList.remove('sel'));
+  event.currentTarget.classList.add('sel'); event.currentTarget.querySelector('input').checked=true;
+}
+
+function val(id){ const el=document.getElementById(id); return el?el.value.trim():""; }
+function placeOrder(){
+  const req = [["email","Email"],["phone","Phone"],["fname","First name"],["lname","Last name"],["addr","Street address"],["city","City"]];
+  for(const [id,label] of req){ if(!val(id)){ toast(`Please enter your ${label}.`); document.getElementById(id).focus(); return; } }
+  if(!/.+@.+\..+/.test(val("email"))){ toast("Please enter a valid email."); return; }
+
+  const s = orderSummary(currentDelivery);
+  const payId = (document.querySelector('input[name=pay]:checked')||{}).value || "paystack";
+  const pay = PAYMENTS.find(p=>p.id===payId);
+  const order = {
+    no: newOrderNo(),
+    date: new Date().toISOString(),
+    dateStr: new Date().toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}),
+    items: Cart.get().map(l=>{ const p=byId(l.id); return {id:p.id,name:p.name,size:l.size,qty:l.qty,price:p.price,image:p.image}; }),
+    subtotal:s.subtotal, discount:s.discount, code:s.code, shipping:s.shipping, total:s.total,
+    customer:{ name:val("fname")+" "+val("lname"), email:val("email"), phone:val("phone"),
+      address:val("addr"), city:val("city"), state:val("state"), landmark:val("landmark") },
+    delivery:{ id:s.delivery.id, label:s.delivery.label }, payment:{ id:pay.id, label:pay.label },
+    notes:val("notes"), status:"Pending"
+  };
+  Orders.add(order);
+  Cart.clear();
+  showConfirmation(order);
+}
+
+function payInstructions(order){
+  if(order.payment.id==="transfer") return `<p><b>Bank Transfer details</b><br>Style Yourself Ltd<br>Account: 0123456789 · Wema Bank<br>Use <b>${order.no}</b> as the transfer reference, then tap "Confirm on WhatsApp".</p>`;
+  if(order.payment.id==="pod") return `<p>You'll pay <b>${naira(order.total)}</b> on delivery (cash or transfer). Our rider will call you.</p>`;
+  return `<p>We'll send your secure ${order.payment.label} payment link via WhatsApp in a moment. Tap "Confirm on WhatsApp" to receive it instantly.</p>`;
+}
+function showConfirmation(order){
+  document.getElementById("hTitle").textContent = "Order Confirmed";
+  document.getElementById("hSub").textContent = "Thank you for shopping with Style Yourself.";
+  document.getElementById("steps").innerHTML = `
+    <span class="st done"><b>✓</b>Bag</span><span class="sep"></span>
+    <span class="st done"><b>✓</b>Checkout</span><span class="sep"></span>
+    <span class="st on"><b>3</b>Confirmation</span>`;
+  const items = order.items.map(it=>`<div class="sum-mini"><img src="${it.image}" alt=""><div><div class="sm-n">${it.name}</div><div class="sm-v">${it.size?it.size+" · ":""}Qty ${it.qty}</div></div><div class="sm-p">${naira(it.price*it.qty)}</div></div>`).join("");
+  root.innerHTML = `<div class="confirm">
+    <div class="tick">✓</div>
+    <h1>Thank you, ${order.customer.name.split(" ")[0]}!</h1>
+    <p class="muted">Your order has been received. A confirmation has been noted for <b>${order.customer.email}</b>.</p>
+    <div class="ono">Order ${order.no}</div>
+    <div class="box">
+      <div class="sum-scroll" style="max-height:none">${items}</div>
+      <div class="sum-line"><span>Subtotal</span><span>${naira(order.subtotal)}</span></div>
+      ${order.discount?`<div class="sum-line" style="color:var(--gold-deep)"><span>Discount (${order.code})</span><span>−${naira(order.discount)}</span></div>`:""}
+      <div class="sum-line"><span>Delivery</span><span>${order.shipping?naira(order.shipping):"FREE"}</span></div>
+      <div class="sum-total"><span>Total</span><span>${naira(order.total)}</span></div>
+      <div style="display:grid;gap:6px;margin-top:18px;font-size:13.5px;color:#4a463e">
+        <div><b>Deliver to:</b> ${order.customer.address}, ${order.customer.city}, ${order.customer.state}</div>
+        <div><b>Method:</b> ${order.delivery.label}</div>
+        <div><b>Payment:</b> ${order.payment.label}</div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:16px;font-size:13.5px;color:#4a463e">${payInstructions(order)}</div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px">
+      <button class="btn gold" onclick='whatsappOrder(${JSON.stringify({no:order.no,total:order.total,items:order.items})})'>Confirm on WhatsApp</button>
+      <a class="btn dark-ghost" href="orders.html">View My Orders</a>
+      <a class="btn dark-ghost" href="shop.html">Continue Shopping</a>
+    </div>
+  </div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+render();
+</script>
+</body>
+</html>

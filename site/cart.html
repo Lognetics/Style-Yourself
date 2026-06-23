@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Your Bag | Style Yourself</title>
+<meta name="description" content="Review your shopping bag at Style Yourself Abuja."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>Your Shopping Bag</h1><p>Review your selection before checkout.</p></div></section>
+
+<section class="sec wrap">
+  <div class="steps">
+    <span class="st on"><b>1</b>Bag</span><span class="sep"></span>
+    <span class="st"><b>2</b>Checkout</span><span class="sep"></span>
+    <span class="st"><b>3</b>Confirmation</span>
+  </div>
+  <div id="cartRoot"></div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("");
+function draw(){
+  const lines = Cart.get();
+  const root = document.getElementById("cartRoot");
+  if(!lines.length){
+    root.innerHTML = `<div class="empty"><h2 style="font-family:var(--ff-serif);font-size:30px">Your bag is empty</h2>
+      <p>Add a few pieces and they'll appear here.</p><br><a class="btn gold" href="shop.html">Start Shopping</a></div>`;
+    return;
+  }
+  const s = orderSummary("nationwide");
+  const rows = lines.map(l=>{
+    const p = byId(l.id); if(!p) return "";
+    return `<div class="cart-row">
+      <a href="product.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"/></a>
+      <div>
+        <div class="br">${p.brand}</div>
+        <a href="product.html?id=${p.id}"><div class="nm">${p.name}</div></a>
+        <div class="vr">${l.size?"Size: "+l.size+" · ":""}${naira(p.price)} each</div>
+        <div class="qty" style="margin-top:10px">
+          <button onclick="Cart.setQty('${l.key}',${l.qty-1});draw()">−</button>
+          <span>${l.qty}</span>
+          <button onclick="Cart.setQty('${l.key}',${l.qty+1});draw()">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="ln-price">${naira(p.price*l.qty)}</div>
+        <button class="ln-rm" onclick="Cart.remove('${l.key}');draw()">Remove</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  root.innerHTML = `<div class="commerce">
+    <div>
+      ${rows}
+      <div style="margin-top:22px"><a class="btn dark-ghost" href="shop.html">← Continue Shopping</a></div>
+    </div>
+    <aside class="summary">
+      <h3>Order Summary</h3>
+      <div class="coupon-tags">Try: <code onclick="useCode('STYLE10')">STYLE10</code><code onclick="useCode('WELCOME5')">WELCOME5</code><code onclick="useCode('VIP20')">VIP20</code></div>
+      <div class="coupon">
+        <input id="cc" placeholder="Promo code" value="${Cart.coupon()}"/>
+        <button class="btn sm" onclick="doCoupon()">Apply</button>
+      </div>
+      <div id="ccNote"></div>
+      <div class="sum-line"><span>Subtotal</span><span>${naira(s.subtotal)}</span></div>
+      ${s.discount?`<div class="sum-line" style="color:var(--gold-deep)"><span>Discount (${s.code})</span><span>−${naira(s.discount)}</span></div>`:""}
+      <div class="sum-line"><span>Est. delivery</span><span>${s.shipping?naira(s.shipping):"FREE"}</span></div>
+      <div class="sum-total"><span>Total</span><span>${naira(s.total)}</span></div>
+      <p class="vat" style="margin:12px 0 18px;font-size:12px;color:var(--muted)">Final delivery fee is chosen at checkout. Free nationwide delivery over ₦150,000.</p>
+      <a class="btn gold block" href="checkout.html">Proceed to Checkout</a>
+      <button class="btn dark-ghost block sm" style="margin-top:10px" onclick="whatsappOrder()">Order via WhatsApp</button>
+    </aside>
+  </div>`;
+}
+function doCoupon(){
+  const r = Cart.applyCoupon(document.getElementById("cc").value);
+  draw();
+  const n = document.getElementById("ccNote");
+  if(n){ n.className = "coupon-note " + (r.ok?"ok":"err"); n.textContent = r.msg; }
+}
+function useCode(c){ Cart.applyCoupon(c); draw(); }
+draw();
+</script>
+</body>
+</html>
