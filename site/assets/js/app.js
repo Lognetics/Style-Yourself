@@ -286,6 +286,9 @@ function whatsappOrder(order) {
   window.open(`https://wa.me/${STORE.whatsapp}?text=${msg}`, "_blank");
 }
 
+/* Add an item to the bag and head straight to checkout */
+function addAndCheckout(id, size) { Cart.add(id, size || ""); location.href = "checkout.html"; }
+
 /* ------------------------------- Product card ---------------------------- */
 function productCard(p) {
   const badge = p.badges && p.badges.length
@@ -295,7 +298,7 @@ function productCard(p) {
     <button class="fav ${Wish.has(p.id) ? "on" : ""}" data-fav="${p.id}" onclick="event.preventDefault();Wish.toggle('${p.id}')" title="Save">♥</button>
     <a class="ph" href="product.html?id=${p.id}">
       <img src="${p.image}" alt="${p.name}" loading="lazy"/>
-      <div class="quick"><button class="btn block sm" onclick="event.preventDefault();Cart.add('${p.id}','${(p.sizes&&p.sizes[0])||""}')">Quick Add</button></div>
+      <div class="quick"><button class="btn block sm" onclick="event.preventDefault();addAndCheckout('${p.id}','${(p.sizes&&p.sizes[0])||""}')">Add to Bag</button></div>
     </a>
     <div class="body">
       <span class="brand">${p.brand}</span>

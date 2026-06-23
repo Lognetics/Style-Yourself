@@ -50,7 +50,7 @@ else {
         <div class="opt-label">Select ${/ml/.test(p.sizes[0])?"Size":(p.category==="Shoes"?"Shoe Size (EU)":"Size")}</div>
         <div class="sizes" id="sizes">${p.sizes.map((s,i)=>`<div class="size ${i===0?'active':''}" onclick="pickSize(this,'${s}')">${s}</div>`).join("")}</div>
         <div class="pdp-actions">
-          <button class="btn gold" style="flex:1;min-width:200px;justify-content:center" onclick="Cart.add('${p.id}',size);openCart()">Add To Bag — ${naira(p.price)}</button>
+          <button class="btn gold" style="flex:1;min-width:200px;justify-content:center" onclick="addAndCheckout('${p.id}',size)">Add To Bag — ${naira(p.price)}</button>
           <button class="btn dark-ghost" data-fav="${p.id}" onclick="Wish.toggle('${p.id}')">♥ Wishlist</button>
         </div>
         <a class="btn dark-ghost block sm" style="margin-top:12px" target="_blank" id="waBtn">Enquire on WhatsApp</a>
