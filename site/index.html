@@ -14,19 +14,76 @@
 <body>
 <div id="header"></div>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-bg" style="background-image:url('assets/products/IMG_7509.jpg')"></div>
-  <div class="wrap">
-    <div class="tag">Luxury Menswear · Abuja</div>
-    <h1>Style Beyond <em>Clothing.</em></h1>
-    <p class="sub">Premium menswear, designer footwear, rare fragrance and timeless elegance — curated for the modern gentleman.</p>
-    <div class="ctas">
-      <a class="btn gold" href="shop.html?sort=new">Shop New Arrivals</a>
-      <a class="btn ghost" href="collections.html">Explore Collections</a>
-      <a class="btn ghost" href="store.html">Visit Store</a>
-    </div>
+<!-- HERO REVOLUTION SLIDER -->
+<section class="hero" id="hero">
+  <div class="hero-slide active">
+    <div class="bg" style="background-image:url('assets/products/IMG_7509.jpg')"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">Luxury Menswear · Abuja</div>
+      <h1>Style Beyond <em>Clothing.</em></h1>
+      <p class="sub">Premium menswear, designer footwear, rare fragrance and timeless elegance — curated for the modern gentleman.</p>
+      <div class="ctas">
+        <a class="btn gold" href="shop.html?sort=new">Shop New Arrivals</a>
+        <a class="btn ghost" href="collections.html">Explore Collections</a>
+      </div>
+    </div></div>
   </div>
+
+  <div class="hero-slide">
+    <div class="bg" style="background-image:url('assets/products/IMG_7523.jpg')"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">The Sneaker Vault</div>
+      <h1>Step Into <em>Legend.</em></h1>
+      <p class="sub">Authenticated Air Jordans and designer kicks — the grails every collector chases, now in Abuja.</p>
+      <div class="ctas">
+        <a class="btn gold" href="shop.html?cat=Shoes">Shop Sneakers</a>
+        <a class="btn ghost" href="looks.html">Shop The Look</a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="hero-slide">
+    <div class="bg" style="background-image:url('assets/products/IMG_7543.jpg')"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">The Fragrance Room</div>
+      <h1>Your <em>Signature</em> Scent.</h1>
+      <p class="sub">From Bleu de Chanel to rare niche houses — discover the fragrance that announces you before you speak.</p>
+      <div class="ctas">
+        <a class="btn gold" href="shop.html?cat=Perfumes">Shop Perfumes</a>
+        <a class="btn ghost" href="collections.html">Explore Collections</a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="hero-slide">
+    <div class="bg" style="background-image:url('assets/products/IMG_7515.jpg')"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">The Abuja Showroom</div>
+      <h1>Visit The <em>Boutique.</em></h1>
+      <p class="sub">Step inside our flagship on Lugbe / Airport Road — where every shelf is a curated statement in luxury.</p>
+      <div class="ctas">
+        <a class="btn gold" href="store.html">Visit Store</a>
+        <a class="btn ghost" href="styling.html">Book A Stylist</a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="hero-slide">
+    <div class="bg" style="background-image:url('assets/products/IMG_7557.jpg')"></div>
+    <div class="wrap"><div class="hero-content">
+      <div class="tag">Airport Luxury</div>
+      <h1>Travel In <em>Style.</em></h1>
+      <p class="sub">Hardshell luxury trolleys and carry-ons built to make an entrance. Wheels up, looking your best.</p>
+      <div class="ctas">
+        <a class="btn gold" href="shop.html?cat=Travel">Shop Travel</a>
+        <a class="btn ghost" href="store.html">Visit Store</a>
+      </div>
+    </div></div>
+  </div>
+
+  <button class="hero-arrow prev" aria-label="Previous slide" onclick="heroPrev()">‹</button>
+  <button class="hero-arrow next" aria-label="Next slide" onclick="heroNext()">›</button>
+  <div class="hero-dots" id="heroDots"></div>
 </section>
 
 <!-- FEATURED CATEGORIES -->
@@ -80,6 +137,18 @@
   </div>
 </section>
 
+<!-- SHOWROOM SLIDER -->
+<section class="sec wrap">
+  <div class="sec-head"><div class="eyebrow">Inside The Boutique</div><h2>Step Into Our Showroom</h2><p>A glimpse inside the Style Yourself flagship in Abuja.</p></div>
+  <div class="showroom" id="showroom">
+    <div class="showroom-track" id="showroomTrack"></div>
+    <button class="s-arrow prev" aria-label="Previous" onclick="showroomGo(-1)">‹</button>
+    <button class="s-arrow next" aria-label="Next" onclick="showroomGo(1)">›</button>
+    <div class="showroom-dots" id="showroomDots"></div>
+  </div>
+  <div style="text-align:center;margin-top:34px"><a class="btn dark-ghost" href="store.html">Plan Your Visit</a></div>
+</section>
+
 <!-- TESTIMONIALS -->
 <section class="sec" style="background:var(--cream)">
   <div class="wrap">
@@ -95,7 +164,7 @@
 <!-- INSTAGRAM -->
 <section class="sec wrap">
   <div class="sec-head"><div class="eyebrow">@styleyourselfltd</div><h2>Follow The Style</h2><p>Daily drops & styling inspiration on Instagram.</p></div>
-  <div class="cat-grid" id="igGrid" style="grid-template-columns:repeat(6,1fr)"></div>
+  <div class="ig-grid" id="igGrid"></div>
   <div style="text-align:center;margin-top:34px"><a class="btn dark-ghost" href="https://www.instagram.com/styleyourselfltd/" target="_blank">Follow on Instagram</a></div>
 </section>
 
@@ -130,6 +199,58 @@
   const ig = PRODUCTS.slice().reverse().slice(0,6);
   document.getElementById("igGrid").innerHTML = ig.map(p=>`
     <a class="cat-card" style="aspect-ratio:1" href="${STORE.instagram}" target="_blank"><img src="${p.image}" alt="instagram"/></a>`).join("");
+
+  /* ---------- Hero revolution slider ---------- */
+  (function(){
+    const slides=[...document.querySelectorAll('.hero-slide')];
+    const dotsEl=document.getElementById('heroDots');
+    let i=0,timer;
+    dotsEl.innerHTML=slides.map((_,n)=>`<button aria-label="Go to slide ${n+1}" class="${n===0?'on':''}" onclick="heroGo(${n})"></button>`).join('');
+    const dots=[...dotsEl.children];
+    function show(n){ i=(n+slides.length)%slides.length;
+      slides.forEach((s,x)=>s.classList.toggle('active',x===i));
+      dots.forEach((d,x)=>d.classList.toggle('on',x===i)); }
+    function restart(){ clearInterval(timer); timer=setInterval(()=>show(i+1),6000); }
+    window.heroGo=n=>{show(n);restart();};
+    window.heroNext=()=>{show(i+1);restart();};
+    window.heroPrev=()=>{show(i-1);restart();};
+    const hero=document.getElementById('hero');
+    hero.addEventListener('mouseenter',()=>clearInterval(timer));
+    hero.addEventListener('mouseleave',restart);
+    restart();
+  })();
+
+  /* ---------- Showroom slider ---------- */
+  (function(){
+    const caps=[
+      ["The Flagship","G.O Plaza, Lugbe / Airport Road"],
+      ["Curated Shelves","Every piece, hand-selected"],
+      ["The Fragrance Wall","Designer & niche houses"],
+      ["The Sneaker Gallery","Authenticated grails"],
+      ["The Styling Lounge","Where your look comes together"],
+      ["Walk-In Welcome","Open Mon–Sat, 9am–8pm"],
+      ["Luxury, In Person","See it, feel it, own it"],
+      ["Come Style Yourself","We can't wait to dress you"]
+    ];
+    const track=document.getElementById('showroomTrack');
+    const dotsEl=document.getElementById('showroomDots');
+    track.innerHTML=SHOWROOM.map((src,n)=>`
+      <div class="slide"><img src="${src}" alt="Style Yourself showroom" loading="lazy"/>
+        <div class="cap"><div class="e">${(caps[n]||['',''])[0]}</div><h3>${(caps[n]||['',''])[1]}</h3></div></div>`).join('');
+    dotsEl.innerHTML=SHOWROOM.map((_,n)=>`<button aria-label="Showroom photo ${n+1}" class="${n===0?'on':''}" onclick="showroomTo(${n})"></button>`).join('');
+    const dots=[...dotsEl.children];
+    let i=0,timer;
+    function set(n){ i=(n+SHOWROOM.length)%SHOWROOM.length;
+      track.style.transform=`translateX(-${i*100}%)`;
+      dots.forEach((d,x)=>d.classList.toggle('on',x===i)); }
+    function restart(){ clearInterval(timer); timer=setInterval(()=>set(i+1),4500); }
+    window.showroomGo=d=>{set(i+d);restart();};
+    window.showroomTo=n=>{set(n);restart();};
+    const box=document.getElementById('showroom');
+    box.addEventListener('mouseenter',()=>clearInterval(timer));
+    box.addEventListener('mouseleave',restart);
+    restart();
+  })();
 </script>
 </body>
 </html>
