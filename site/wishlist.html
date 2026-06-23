@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>My Wishlist | Style Yourself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>My Wishlist</h1><p>Your saved pieces, ready when you are.</p></div></section>
+<section class="sec wrap">
+  <div class="prod-grid" id="wishGrid"></div>
+  <div id="wishEmpty" class="empty" style="display:none"><h2 style="font-family:var(--ff-serif)">Nothing saved yet</h2><p>Tap the ♥ on any product to save it here.</p><br><a class="btn" href="shop.html">Browse The Collection</a></div>
+</section>
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("");
+function draw(){
+  const items=Wish.get().map(byId).filter(Boolean);
+  document.getElementById("wishGrid").innerHTML=items.map(productCard).join("");
+  document.getElementById("wishEmpty").style.display=items.length?"none":"block";
+}
+draw();
+const _t=Wish.toggle.bind(Wish); Wish.toggle=function(id){_t(id);draw();};
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Store Locator | Style Yourself Abuja</title>
+<meta name="description" content="Visit Style Yourself at G.O Plaza, Opposite Light Gold Estate, Lugbe / Airport Road, Abuja. Store hours, directions, call & WhatsApp."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>Visit Our Store</h1><p>Our Abuja flagship showroom.</p></div></section>
+
+<section class="sec wrap">
+  <div class="pdp" style="align-items:stretch">
+    <div>
+      <iframe title="Style Yourself location" width="100%" height="430" style="border:0;border-radius:var(--radius)" loading="lazy"
+        src="https://www.google.com/maps?q=Lugbe+Airport+Road+Abuja&output=embed"></iframe>
+    </div>
+    <div class="form-card">
+      <div class="eyebrow">Abuja Flagship</div>
+      <h2 style="font-size:32px;margin:8px 0 16px">Style Yourself</h2>
+      <div class="pdp-meta" style="border:0;margin:0;padding:0">
+        <div class="row"><b>Address</b><span>G.O Plaza, Opposite Light Gold Estate, Lugbe / Airport Road, Abuja 901004</span></div>
+        <div class="row"><b>Hours</b><span>Mon – Sat: 9:00am – 8:00pm · Sun: 1:00pm – 7:00pm</span></div>
+        <div class="row"><b>Phone</b><span>+234 906 0000 000</span></div>
+        <div class="row"><b>Instagram</b><span>@styleyourselfltd</span></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+        <a class="btn gold" href="https://wa.me/2349060000000" target="_blank">WhatsApp Us</a>
+        <a class="btn dark-ghost" href="tel:+2349060000000">Call Now</a>
+        <a class="btn dark-ghost" href="https://www.google.com/maps?q=Lugbe+Airport+Road+Abuja" target="_blank">Get Directions</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="background:var(--cream);padding-top:0">
+  <div class="wrap" style="padding-top:64px">
+    <div class="masonry" id="g"></div>
+  </div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>renderChrome("store.html");document.getElementById("g").innerHTML=SHOWROOM.slice(0,6).map(s=>`<img src="${s}" loading="lazy" alt="store"/>`).join("");</script>
+</body>
+</html>

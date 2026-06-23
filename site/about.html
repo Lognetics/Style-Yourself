@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>About Us | Style Yourself — Luxury Menswear Abuja</title>
+<meta name="description" content="Style Yourself is Abuja's luxury menswear destination. Our story, mission and showroom on Lugbe / Airport Road."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>Our Story</h1><p>Getting dressed is usual — why not Style Yourself?</p></div></section>
+
+<section class="split">
+  <div class="media" id="aboutMedia"></div>
+  <div class="copy light">
+    <div class="eyebrow">Who We Are</div>
+    <h2>Abuja's Home Of Luxury Menswear</h2>
+    <p>Style Yourself began with a simple belief: every man deserves to walk into a room and own it. From our showroom on Lugbe / Airport Road, we curate the finest in menswear, footwear, fragrance and travel — authentic, considered and unmistakably premium.</p>
+    <p>We're more than a store. We're stylists, sneaker-heads, fragrance obsessives and tailors who care as much about how you feel as how you look.</p>
+    <div><a class="btn" href="store.html">Visit The Showroom</a></div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="feat-grid">
+    <div class="feat"><div class="ic">◆</div><h4>Our Mission</h4><p>Helping men dress with confidence — one signature look at a time.</p></div>
+    <div class="feat"><div class="ic">✦</div><h4>Our Vision</h4><p>To become Africa's leading luxury menswear destination.</p></div>
+    <div class="feat"><div class="ic">❖</div><h4>Why We Exist</h4><p>Because getting dressed is usual. We help you Style Yourself.</p></div>
+  </div>
+</section>
+
+<section class="sec" style="background:var(--cream)">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Inside The Boutique</div><h2>The Showroom Gallery</h2><p>A look inside our Abuja flagship.</p></div>
+    <div class="masonry" id="gallery"></div>
+  </div>
+</section>
+
+<section class="news">
+  <div class="wrap"><h2>Come Style Yourself</h2><p>Book a private styling session or simply walk in — the kettle's always on.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn gold" href="styling.html">Book A Consultation</a><a class="btn ghost" href="store.html">Get Directions</a></div></div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("about.html");
+document.getElementById("aboutMedia").style.backgroundImage=`url('${SHOWROOM[0]}')`;
+document.getElementById("aboutMedia").style.backgroundSize="cover";
+document.getElementById("aboutMedia").style.backgroundPosition="center";
+document.getElementById("gallery").innerHTML = SHOWROOM.map(s=>`<img src="${s}" alt="Style Yourself showroom" loading="lazy"/>`).join("");
+</script>
+</body>
+</html>

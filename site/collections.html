@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Designer Collections | Style Yourself Abuja</title>
+<meta name="description" content="Shop by collection — Executive, Airport Luxury, Weekend, Vacation, Corporate Elite and Gentleman edits from Style Yourself."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>Designer Collections</h1><p>Shop by the moment you're dressing for.</p></div></section>
+<section class="sec wrap">
+  <div class="cat-grid" id="colGrid"></div>
+</section>
+<section class="sec wrap" id="colProducts" style="padding-top:0"></section>
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("collections.html");
+const cols = [...new Set(PRODUCTS.map(p=>p.collection))];
+const rep = c => (PRODUCTS.find(p=>p.collection===c)||{}).image;
+document.getElementById("colGrid").innerHTML = cols.map(c=>`
+  <a class="cat-card" href="#" onclick="showCol('${c}');return false"><img src="${rep(c)}" alt="${c}"/><span>${c}<small>${PRODUCTS.filter(p=>p.collection===c).length} pieces</small></span></a>`).join("");
+function showCol(c){
+  const items=PRODUCTS.filter(p=>p.collection===c);
+  document.getElementById("colProducts").innerHTML = `<div class="sec-head"><div class="eyebrow">Collection</div><h2>${c}</h2></div><div class="prod-grid">${items.map(productCard).join("")}</div>`;
+  document.getElementById("colProducts").scrollIntoView({behavior:"smooth"});
+}
+showCol(cols[0]);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# OS
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Original raw source assets (kept locally; not needed for deploy)
+# The web-optimized copies live in site/assets/
+Style Yourself Images/
+Style Yourself Images /
+Style Yourself Screenshot of Prices/
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+.vercel

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Shop All — Luxury Menswear | Style Yourself Abuja</title>
+<meta name="description" content="Shop luxury men's shirts, sneakers, perfumes, belts, caps and travel cases at Style Yourself, Abuja. Filter by category, brand and price."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+
+<section class="page-hero">
+  <div class="wrap"><h1 id="shopTitle">The Collection</h1><p>Luxury menswear & lifestyle, curated in Abuja.</p></div>
+</section>
+
+<section class="sec wrap">
+  <div class="shop-wrap">
+    <aside class="filters">
+      <h4>Category</h4><div id="fCats"></div>
+      <h4>Brand</h4><div id="fBrands"></div>
+      <h4>Price</h4>
+      <label class="filter-opt"><input type="radio" name="price" value="" checked onchange="apply()"> All prices</label>
+      <label class="filter-opt"><input type="radio" name="price" value="0-30000" onchange="apply()"> Under ₦30,000</label>
+      <label class="filter-opt"><input type="radio" name="price" value="30000-100000" onchange="apply()"> ₦30,000 – ₦100,000</label>
+      <label class="filter-opt"><input type="radio" name="price" value="100000-300000" onchange="apply()"> ₦100,000 – ₦300,000</label>
+      <label class="filter-opt"><input type="radio" name="price" value="300000-99999999" onchange="apply()"> ₦300,000+</label>
+      <br><button class="btn dark-ghost block sm" onclick="resetF()">Clear Filters</button>
+    </aside>
+
+    <div>
+      <div class="shop-top">
+        <div class="count" id="count"></div>
+        <select id="sort" onchange="apply()">
+          <option value="featured">Sort: Featured</option>
+          <option value="new">Newest</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="name">Name: A–Z</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="prod-grid" id="grid"></div>
+      <div id="none" class="empty" style="display:none">No products match these filters. <a href="#" onclick="resetF();return false" style="color:var(--gold-deep);text-decoration:underline">Clear filters</a></div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("shop.html");
+const params = new URLSearchParams(location.search);
+let state = { cats:new Set(), brands:new Set() };
+const initCat = params.get("cat");
+if(initCat) state.cats.add(initCat);
+
+const cats = [...new Set(PRODUCTS.map(p=>p.category))];
+const brands = [...new Set(PRODUCTS.map(p=>p.brand))].sort();
+
+document.getElementById("fCats").innerHTML = cats.map(c=>
+  `<label class="filter-opt"><input type="checkbox" value="${c}" ${state.cats.has(c)?"checked":""} onchange="toggle('cats',this.value)"> ${c} <span class="muted">(${PRODUCTS.filter(p=>p.category===c).length})</span></label>`).join("");
+document.getElementById("fBrands").innerHTML = brands.map(b=>
+  `<label class="filter-opt"><input type="checkbox" value="${b}" onchange="toggle('brands',this.value)"> ${b}</label>`).join("");
+
+if(params.get("sort")==="new") document.getElementById("sort").value="new";
+
+function toggle(group,val){ state[group].has(val)?state[group].delete(val):state[group].add(val); apply(); }
+function resetF(){ state.cats.clear(); state.brands.clear(); document.querySelectorAll(".filters input[type=checkbox]").forEach(i=>i.checked=false); document.querySelector('input[name=price][value=""]').checked=true; apply(); }
+
+function apply(){
+  let list = PRODUCTS.slice();
+  if(state.cats.size) list = list.filter(p=>state.cats.has(p.category));
+  if(state.brands.size) list = list.filter(p=>state.brands.has(p.brand));
+  const pr = document.querySelector("input[name=price]:checked").value;
+  if(pr){ const [a,b]=pr.split("-").map(Number); list=list.filter(p=>p.price>=a&&p.price<=b); }
+  const sort = document.getElementById("sort").value;
+  if(sort==="low") list.sort((a,b)=>a.price-b.price);
+  else if(sort==="high") list.sort((a,b)=>b.price-a.price);
+  else if(sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==="new") list.sort((a,b)=>(b.badges.includes("New Arrival")?1:0)-(a.badges.includes("New Arrival")?1:0));
+
+  document.getElementById("count").textContent = list.length+" product"+(list.length!==1?"s":"");
+  document.getElementById("shopTitle").textContent = state.cats.size===1 ? [...state.cats][0] : "The Collection";
+  // active chips
+  const active=[...state.cats,...state.brands];
+  document.getElementById("chips").innerHTML = active.map(a=>`<span class="chip active" onclick="removeChip('${a}')">${a} ✕</span>`).join("");
+  renderGrid("grid", list);
+  document.getElementById("none").style.display = list.length?"none":"block";
+}
+function removeChip(v){ state.cats.delete(v); state.brands.delete(v); document.querySelectorAll(".filters input[type=checkbox]").forEach(i=>{if(i.value===v)i.checked=false}); apply(); }
+apply();
+</script>
+</body>
+</html>

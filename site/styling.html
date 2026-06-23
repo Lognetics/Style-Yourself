@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Personal Styling | Style Yourself Abuja</title>
+<meta name="description" content="Book a personal styling consultation with Style Yourself — personal, corporate, groom and executive wardrobe styling in Abuja."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+<section class="page-hero"><div class="wrap"><h1>Personal Styling</h1><p>Your own stylist, on your schedule.</p></div></section>
+
+<section class="sec wrap">
+  <div class="feat-grid" style="margin-bottom:54px">
+    <div class="feat"><div class="ic">♛</div><h4>Personal Styling</h4><p>Build a wardrobe that works for your body, life and ambitions.</p></div>
+    <div class="feat"><div class="ic">♜</div><h4>Groom & Wedding</h4><p>Look unforgettable on the day that matters most.</p></div>
+    <div class="feat"><div class="ic">♝</div><h4>Executive Wardrobe</h4><p>Corporate and executive wardrobe planning for leaders.</p></div>
+  </div>
+
+  <div class="pdp" style="align-items:start">
+    <div class="copy light" style="border-radius:var(--radius);padding:44px">
+      <div class="eyebrow">Why Book</div>
+      <h2 style="font-size:34px;margin:10px 0 16px">Dressed With Intention</h2>
+      <p>A consultation is complimentary with any styling package. Tell us the occasion, your budget and your taste — and we'll do the rest, in-store or virtually.</p>
+      <p class="muted" style="margin-top:14px">Prefer to talk? Message us on WhatsApp and a stylist will reply personally.</p>
+      <a class="btn gold" style="margin-top:18px" href="https://wa.me/2349060000000" target="_blank">Chat With A Stylist</a>
+    </div>
+    <div class="form-card">
+      <h3 style="font-size:26px;margin-bottom:6px">Book A Consultation</h3>
+      <p class="muted" style="margin-bottom:20px;font-size:14px">We'll confirm your appointment within 24 hours.</p>
+      <form onsubmit="fakeSubmit(event,'Booking received — we will confirm shortly ✦')">
+        <div class="two"><div class="field"><label>Name</label><input required placeholder="Full name"/></div>
+        <div class="field"><label>Phone</label><input required placeholder="080..."/></div></div>
+        <div class="field"><label>Email</label><input type="email" required placeholder="you@email.com"/></div>
+        <div class="two"><div class="field"><label>Occasion</label>
+          <select><option>Everyday / Personal</option><option>Corporate / Executive</option><option>Wedding / Groom</option><option>Vacation</option><option>Special Event</option></select></div>
+        <div class="field"><label>Budget</label>
+          <select><option>₦50,000 – ₦150,000</option><option>₦150,000 – ₦500,000</option><option>₦500,000 – ₦1,000,000</option><option>₦1,000,000+</option></select></div></div>
+        <div class="field"><label>Preferred Style</label><textarea placeholder="Tell us about your taste, colours you love, and what you're looking for..."></textarea></div>
+        <button class="btn gold block" type="submit">Request Booking</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>renderChrome("styling.html");</script>
+</body>
+</html>

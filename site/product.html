@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title id="ttl">Product — Style Yourself</title>
+<meta name="description" content="Shop authentic luxury menswear at Style Yourself, Abuja."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo/logo.jpg"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+<div id="header"></div>
+
+<section class="sec wrap" id="pdpRoot"></section>
+
+<section class="sec wrap" style="padding-top:0">
+  <div class="sec-head"><div class="eyebrow">You May Also Like</div><h2>Complete The Wardrobe</h2></div>
+  <div class="prod-grid" id="related"></div>
+</section>
+
+<div id="footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome("shop.html");
+const id = new URLSearchParams(location.search).get("id");
+const p = byId(id);
+const root = document.getElementById("pdpRoot");
+
+if(!p){ root.innerHTML = `<div class="empty"><h2>Product not found</h2><br><a class="btn" href="shop.html">Back to Shop</a></div>`; }
+else {
+  document.getElementById("ttl").textContent = p.name + " — Style Yourself";
+  let size = "";
+  const gal = (p.gallery&&p.gallery.length?p.gallery:[p.image]);
+  root.innerHTML = `
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="shop.html?cat=${encodeURIComponent(p.category)}">${p.category}</a> / ${p.name}</div>
+    <div class="pdp">
+      <div class="pdp-gallery">
+        <div class="main"><img id="mainImg" src="${gal[0]}" alt="${p.name}"/></div>
+        <div class="pdp-thumbs" id="thumbs">${gal.map((g,i)=>`<img src="${g}" class="${i===0?'active':''}" onclick="swap(this,'${g}')">`).join("")}</div>
+      </div>
+      <div class="pdp-info">
+        <div class="brand">${p.brand}</div>
+        <h1>${p.name}</h1>
+        <div class="pdp-price">${naira(p.price)}</div>
+        ${p.badges.length?`<div>${p.badges.map(b=>`<span class="badge ${/Best|Premium|Limited|Authentic|Niche/.test(b)?'gold':''}" style="position:static;display:inline-block;margin:4px 6px 4px 0">${b}</span>`).join("")}</div>`:""}
+        <p class="pdp-desc">${p.desc}</p>
+        <div class="opt-label">Select ${/ml/.test(p.sizes[0])?"Size":(p.category==="Shoes"?"Shoe Size (EU)":"Size")}</div>
+        <div class="sizes" id="sizes">${p.sizes.map((s,i)=>`<div class="size ${i===0?'active':''}" onclick="pickSize(this,'${s}')">${s}</div>`).join("")}</div>
+        <div class="pdp-actions">
+          <button class="btn gold" style="flex:1;min-width:200px;justify-content:center" onclick="Cart.add('${p.id}',size);openCart()">Add To Bag — ${naira(p.price)}</button>
+          <button class="btn dark-ghost" data-fav="${p.id}" onclick="Wish.toggle('${p.id}')">♥ Wishlist</button>
+        </div>
+        <a class="btn dark-ghost block sm" style="margin-top:12px" target="_blank" id="waBtn">Enquire on WhatsApp</a>
+        <div class="pdp-meta">
+          <div class="row"><b>Collection</b><span>${p.collection}</span></div>
+          <div class="row"><b>Category</b><span>${p.category} · ${p.sub}</span></div>
+          <div class="row"><b>Authenticity</b><span>Guaranteed genuine</span></div>
+          <div class="row"><b>Delivery</b><span>Same-day in Abuja · Nationwide 2–4 days</span></div>
+          <div class="row"><b>Returns</b><span>7-day exchange on unworn items</span></div>
+        </div>
+      </div>
+    </div>`;
+  size = p.sizes[0];
+  document.getElementById("waBtn").href = `https://wa.me/${STORE.whatsapp}?text=`+encodeURIComponent(`Hi Style Yourself, I'm interested in the ${p.name} (${naira(p.price)}). Is it available?`);
+  if(Wish.has(p.id)) document.querySelector(`[data-fav="${p.id}"]`).classList.add("on");
+
+  window.swap=(el,src)=>{document.getElementById("mainImg").src=src;document.querySelectorAll("#thumbs img").forEach(t=>t.classList.remove("active"));el.classList.add("active");};
+  window.pickSize=(el,s)=>{size=s;document.querySelectorAll("#sizes .size").forEach(x=>x.classList.remove("active"));el.classList.add("active");};
+
+  const rel = PRODUCTS.filter(x=>x.category===p.category&&x.id!==p.id).concat(PRODUCTS.filter(x=>x.collection===p.collection&&x.category!==p.category)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
+  renderGrid("related", rel.length?rel:PRODUCTS.filter(x=>x.id!==p.id).slice(0,4));
+}
+</script>
+</body>
+</html>
